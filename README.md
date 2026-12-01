@@ -1,6 +1,35 @@
 # <img src="assets/viunit_logo.png" alt="Logo" height="100"> <br> Visual Unsupervised Unit Testing
 
 
+# Butterfly: Metamorphic Tests for Visual Programming
+
+*Arvind Srinivasan, Aaron Shumer, Nandita Jayanthi, Jason Chen. The University of Texas at Austin.*
+
+Butterfly extends ViUniT (the framework this repository is built on) with **metamorphic unit tests**. ViUniT selects among candidate visual programs using synthetic images, and its authors report that roughly a quarter of those tests are wrong. Butterfly instead edits the *original* image and checks that a program's answer changes, or stays the same, in the way the edit predicts.
+
+<img src="docs/writeup/fig1_transformations.png" alt="Metamorphic transformations for 'Is the red truck to the right of the woman?'"/>
+
+**How it works**
+- Five edits: horizontal flip, vertical flip, grayscale, fill the target object with red, and occlude the target object. Object edits use Grounding DINO and SAM.
+- An LLM flags which properties a question depends on (direction, color, support, text). A fixed decision table then labels each edit *invariant*, *equivariant* or *unsafe*, and unsafe edits are skipped.
+- Each candidate program is checked against its own answer on the original image, so the tests measure consistency rather than absolute correctness.
+- Three suite modes: ViUniT only, metamorphic only, or a hybrid.
+
+**Results** (601 GQA questions, 5 candidate programs each; 344 "mixed" questions where the choice matters)
+
+| Selector (mixed questions) | Accuracy | Gain over ViUniT (95% CI) |
+|---|---|---|
+| ViUniT | 64.0% | n/a |
+| ViUniT, then metamorphic tie-break | 67.7% | +3.7 [1.7, 5.6] |
+| Metamorphic, then ViUniT | 68.6% | +4.6 [0.6, 8.2] |
+| Pooled ViUniT + metamorphic | 68.4% | +4.4 [1.1, 7.4] |
+
+When ViUniT scores all five candidates equally (24 questions), metamorphic tie-breaking raises expected accuracy from 48% to 70%. Metamorphic tests alone trail ViUniT, because a program can be consistent and still wrong.
+
+**Writeup:** LaTeX source is in [`docs/writeup/`](docs/writeup/) (build `main.tex` with `pdflatex` and `bibtex`). Pipeline and prompt-version results are in `butterfly/metamorphic_eval/`.
+
+The sections below document the ViUniT base and the Butterfly tooling.
+
 ## Framework Overview
 <img src="assets/ViUnit Demo.png"/>
 

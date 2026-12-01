@@ -1,0 +1,41 @@
+\section{Technical Approach}
+\label{sec:technical}
+
+\subsection{Baseline ViUniT Pipeline}
+We use ViUniT's program-selection pipeline~\cite{viunit} as our baseline and reuse it unchanged except where noted. Given an image and a question, the pipeline (1) samples candidate programs, (2) builds a test suite of image--answer pairs, and (3) scores each candidate on that suite and selects the highest scorer, whose output on the original image is the final answer. Our metamorphic tests replace or supplement stage (2). Stages (1) and (3), including the scoring function, are shared across all configurations, which keeps comparisons controlled.
+
+\subsection{Metamorphic Test Generation}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{fig1_transformations.png}
+    \caption{Example metamorphic transformations for the question ‘Is the red truck to the right of the woman?’ If a given visual program answers “yes” on the original image (top left), its expected answers on the transformed images, in reading order, are “no” for grayscale (equivariant), “yes” for vertical flip (invariant), “no” for horizontal flip (equivariant), “yes” for filling the truck with red (invariant), and “no” for occluding the truck (equivariant).}
+    \label{fig:edits}
+\end{figure}
+
+\subsubsection{Transformation selection.}
+
+We consider five image transformations: horizontal flip, vertical flip, grayscale, filling a target object with red, occluding a target object's bouding box. Figure~\ref{fig:edits} illustrates all five edits and their expected answers for a single question.
+
+We apply the flips and grayscale conversion to the full image using Pillow. For object-level edits, we use Grounding DINO \cite{groundingdino} to locate the target. We use SAM ViT-Base \cite{samvitbase} to segment the object before filling it with red, and use the bounding box directly for occlusion. If the question provides no target object, we skip the object-level edits.
+
+\subsubsection{Expected answer construction.}
+For each question, we classify each transformation as \emph{invariant}, \emph{equivariant}, or \emph{unsafe}. An invariant transformation should preserve the answer, as when vertically flipping an image for ``Is there a car?'' An equivariant transformation changes the answer according to a predictable rule, as when a horizontal flip swaps ``left'' and ``right'' in an answer about an object's location. A transformation is unsafe when we cannot determine how it will affect the answer, so we skip it.
+
+To classify each transformation, we give a Qwen3.8-27B \cite{qwen38} model the question text and ask it to flag properties the answer depends on, such as direction, color, support, or text. We also ask it to identify a target object for color fill and occlusion. We supplement the LLM's flags with word-based cues such as negation, then use a fixed decision table to classify each transformation. For example, if the flags indicate that the question asks whether an object is on the left or right, the table classifies a horizontal flip as equivariant and assigns a rule that swaps ``left'' and ``right.'' The table checks for an equivariant rule first, then an invariant rule, and marks the transformation unsafe if neither applies. In our initial experiments, the LLM was less reliable when asked to classify transformations directly. Using the decision table simplifies its task to identifying relevant properties of the question.
+
+
+% For each transformation $t$ deemed safe by the LLM, we use the LLM's predicted answer rule to determine what each candidate program should output on the transformed image. We first run the candidate on the original image $I$ with question $q$. We then apply the answer rule to that candidate's original output to obtain its expected answer after the transformation. For example, if the rule for a horizontal flip swaps ``left'' and ``right'', a candidate that answers ``left'' on $I$ is expected to answer ``right'' on the flipped image. A candidate passes a check if its output on the transformed image matches its expected answer. We skip the check when the rule cannot determine a unique expected answer from the candidate's original output. The candidate's metamorphic score is the fraction of checked edits that pass. We use the GQA gold answer only to evaluate the final selected program.
+
+\subsection{Scoring.}
+We use ViUniT's scoring function~\cite{viunit} for both synthetic and metamorphic tests. On a test image from either suite, a program scores $1$ if its output matches the expected answer, $0$ if it differs, and $-0.1$ if it fails to compile or raises a runtime error. If a program fails on the original image, its metamorphic test receives a score of $0$ because the expected answer cannot be derived (Section~\ref{subsec:integration}). ViUniT ranks programs using only synthetic test images, so its highest-scoring program can still fail on the original image.
+
+When one program has the highest mean test score, it supplies the final answer for the original question and image. If several programs tie for the highest mean test score, we give the question credit equal to the fraction of tied programs that answer it correctly.
+ 
+
+\subsection{Integration with ViUniT} \label{subsec:integration}
+We augment the pre-existing capabilities of ViUniT with our own metamorphic tests module. To do this, we define three types of unit test suite configurations: (1) Standard ViUniT (2) Only metamorphic unit tests (3) Hybrid test suite using sampled ViUniT tests and metamorphic unit tests. We toggle between these modes for the evaluation of our framework, and our metamorphic tests module is utilized when using configurations (2) and (3). 
+
+The metamorphic test generation module takes as input the batched LLM-responses for a set of GQA \cite{gqa} question-image pairs. Based on this output, it selects the applicable transformations and applies them to the source images, storing the transformed images. These transformed images are used during ViUniT's test generation phase. During the metamorphic test generation phase, rather than invoke ViUniT's methodology that uses the diffusion model, we construct the templates for the metamorphic unit tests using the transformed images, the questions, and the LLM-output answer transformation. Because the visual program should not be tested using the GQA gold answer, we pick the unit test expected output based on a given visual program's original answer and the unit test's direction of how the answer should change. Therefore, prior to unit test generation, we add a step to ViUniT's workflow that runs each visual program and caches its original answer. We use this as the baseline to compare against. This means that all visual programs are evaluated on the same metamorphic test cases and ViUniT test cases, but they are not evaluated against the same expected answers for the metamorphic tests. Each program is tested against its own corresponding original answer. Therefore, the metamorphic tests do not establish the absolute correctness of the visual program; rather, they evaluate the resilience of the visual program's methodology. 
+
+The scoring mechanism is the same as that of ViUniT, allowing for comparison among the three test suite configuration types. 

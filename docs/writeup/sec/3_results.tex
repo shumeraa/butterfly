@@ -1,0 +1,73 @@
+\section{Experimental Results and Analysis}
+\label{sec:results}
+
+\subsection{Experimental Setup}
+We evaluate program selection on 601 questions from GQA \cite{gqa}, covering 581 images and 102 question types. For each question, we use CodeLlama \cite{codellama} with a ViperGPT-style prompt \cite{vipergpt} to generate five candidate programs. Each question receives 5 ViUniT unit tests and up to five metamorphic tests, one per edit (Figure~\ref{fig:edits}). A question has fewer than five metamorphic tests when an edit is judged unsafe for it or when color fill and occlusion have no question object to localize, so questions have 0 to 5 metamorphic tests, mostly 2 to 4. Every selector chooses among the same five candidate visual programs for each question.
+
+We measure the accuracy of the selected program on the original image using the GQA gold answer. We report 95\% confidence intervals for accuracy differences using 5,000 paired bootstrap resamples over questions. These intervals show how precisely we can estimate the accuracy gap between selectors.
+
+We report results on the full set and on the 344 \emph{mixed} questions, where at least one candidate is correct and at least one is incorrect. The mixed subset isolates the questions where the selector's choice can affect accuracy. Among the other 257 questions, all five candidates are correct for 49 questions and all five are incorrect for 208.
+
+\subsection{Reliability of Metamorphic Tests}
+
+ViUniT's authors report that roughly one quarter of its synthetic unit tests are incorrect, most often because an object needed to answer the question is missing from the generated image~\cite{viunit}. To assess our metamorphic tests, we audited a separate sample of 200 questions from GQA's balanced validation split, stratified proportionally by detailed question type. Our transformation labels agreed with the human auditor on 83.5\% of questions. Our method also permitted only 20\% of the transformations the auditor marked unsafe. This would imply that our tests are around 8.5\% more accurate than ViUniT, and that our method produces incorrect examples a fifth of the time rather than a fourth (as ViUniT does). Note that these figures measure agreement with a human auditor on transformation labels, whereas ViUniT's reported error rate measures the correctness of complete synthetic tests. Additionally, incorrectly recommended tests and correctly recommended tests do not form a dichotomy, since tests can also be forbidden as unsafe.
+
+Looking at the accuracy numbers, we believe that this method meets the bar to preserve crucial information from the original image while creating metamorphic tests. A stricter prompt reduced the share of auditor-marked unsafe transformations that our method permitted from 20\% to 3\%, but it also reduced the accuracy of the selected programs. This suggests that overly strict LLM instruction may discard useful tests along with unsafe ones.
+
+\subsection{Standalone Program Selection}
+We first test how well metamorphic checks rank candidates on their own. We compare against random selection, majority voting over the candidates' answers, and ViUniT's synthetic unit tests. An oracle that selects a correct candidate whenever one exists gives an upper bound for the fixed set of programs.
+
+\begin{table}[t]
+    \centering
+    \begin{tabular}{lrr}
+        \hline
+        Selector & All & Mixed \\
+        \hline
+        Random & 34.2 & 45.5 \\
+        Majority vote & 43.8 & 62.4 \\
+        ViUniT & 44.8 & 64.0 \\
+        Metamorphic & 42.1 & 59.3 \\
+        Oracle & 65.4 & 100.0 \\
+        \hline
+    \end{tabular}
+    \caption{Selected-program accuracy (\%) on all 601 questions
+    and the 344 mixed questions.}
+    \label{tab:standalone-selection}
+\end{table}
+
+Metamorphic selection improves over random selection by 7.9 percentage points on the full set and 13.8 points on the mixed subset (Table~\ref{tab:standalone-selection}). It also trails ViUniT by 2.7 points on the full set. The 95\% confidence interval for that difference, $[-5.4, 0.1]$ points, includes zero. The oracle reaches only 65.4\% on the full set because 208 questions have no correct candidate. Improving selection can recover some of the remaining errors, while those 208 questions require better candidate generation.
+
+One possible explanation for the gap between metamorphic selection and ViUniT is that a program can pass a metamorphic check even when its answer is wrong. For example, a program that always answers ``no'' can pass a grayscale check for an object-presence question, even when the object is present. Among programs that passed every metamorphic test, 47\% answered the question correctly on the original image. Among programs with a metamorphic score below 0.5, only 12\% did so. This suggests that low consistency can help identify weak programs, while high consistency provides limited evidence that a program is correct.
+
+\subsection{Combining ViUniT and Metamorphic Checks}
+We next test whether metamorphic checks provide useful information in addition to ViUniT's synthetic tests. We compare both orders of tie-breaking and a pooled test suite on the mixed subset.
+
+\begin{table}[t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrr}
+        \hline
+        Selector & Acc. (\%) & Gain (95\% CI) \\
+        \hline
+        ViUniT & 64.0 & -- \\
+        ViUniT, then metamorphic & 67.7 & $+3.7$ $[1.7, 5.6]$ \\
+        Metamorphic, then ViUniT & 68.6 & $+4.6$ $[0.6, 8.2]$ \\
+        Pooled (5 ViUniT + metamorphic) & 68.4 & $+4.4$ $[1.1, 7.4]$ \\
+        \hline
+    \end{tabular}
+    \caption{Accuracy on mixed questions. In ``X, then Y'', X
+    keeps the candidates with its top score and Y picks among
+    them; remaining ties are broken at random. Pooled scoring
+    uses one score over the 5 ViUniT tests and the question's
+    metamorphic tests. Gains over ViUniT are in percentage
+    points.}
+    \label{tab:combined-selection}
+\end{table}
+
+On mixed questions, all three combinations improve on ViUniT's 64.0\% accuracy by 3.7--4.6 percentage points, and all three paired 95\% confidence intervals for the gains exclude zero (Table~\ref{tab:combined-selection}). Using metamorphic tests only to break ViUniT ties yields a 3.7-point gain and the narrowest confidence interval. Applying metamorphic tests first yields the largest observed gain (4.6 points), followed closely by pooled scoring (4.4 points). On the 24 mixed questions where ViUniT gives all five candidates the same score, metamorphic selection raises expected accuracy from 48\% under ViUniT's uniform tie-breaking to 70\%. This 22-point gain illustrates how metamorphic tests can help identify correct programs when ViUniT's synthetic tests score all candidates equally.
+
+\subsection{Error and Transformation Analysis}
+To assess the role of execution failures in metamorphic selection, we examine the 147 mixed questions on which all five candidates run successfully. On this subset, metamorphic selection achieves 52\% accuracy, compared with 50\% for random selection and 65\% for ViUniT. The small gain over random selection suggests that execution failures may help metamorphic tests distinguish among candidates on the full set of mixed questions. Differences in question difficulty or composition may also explain the pattern, so this analysis cannot isolate the effect of execution failures.
+
+We also compare selector accuracy across groups of mixed questions defined by which edits they receive. Across the color fill, horizontal flip, vertical flip, and grayscale groups, metamorphic selection achieves 59--60\% accuracy, compared with 63--66\% for ViUniT. On the 12 questions that receive occlusion, metamorphic selection achieves 82\%, compared with 44\% for ViUniT. This result illustrates where equivariant transformations can be especially useful. When hiding a relevant object should change the answer in a predictable way, the test can catch programs that keep returning the same answer. However, the comparison covers just 12 questions and uses all available metamorphic tests on each one, so the size of occlusion's individual contribution remains uncertain.
