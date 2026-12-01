@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Login-node driver for the full metamorphic pipeline on the merged question set.
 #   bash butterfly/pipeline/run_pipeline.sh [PROMPT_VERSION] [--test10] [--nodes N]
-#     PROMPT_VERSION  default gqa-simple-v5 (the previous prompt). Newest is gqa-simple-v7.
+#     PROMPT_VERSION  default gqa-simple-v5 (the previous prompt). Newest is gqa-simple-v7.1.
 #     --test10        run only the first 10 questions into <version>_test10 (dry run, ~20 min)
 #     --nodes N       1 or 2 (default 2; the dev QOS allows 1 running job / 2 nodes / 3 submitted)
 # Output: $ROOT/<version>/{judge_run,metamorphic_eval}; $ROOT/merged holds the shared inputs.
@@ -21,7 +21,7 @@ done
 D=/work/11808/shumera/ls6/butterfly_shared_resources/datasets
 export ROOT=${ROOT:-$D/viz_program_eval_600}
 PROJECT=/work/11808/shumera/ls6/projects/butterfly
-[ -d "$PROJECT/butterfly/llm_judge/versions/$VERSION" ] || [ "$VERSION" = gqa-simple-v7 ] \
+[ -d "$PROJECT/butterfly/llm_judge/versions/$VERSION" ] || [ "$VERSION" = gqa-simple-v7.1 ] \
     || { echo "unknown prompt version $VERSION" >&2; exit 1; }
 M=$ROOT/merged
 [ -f "$M/MANIFEST.json" ] || { echo "Missing $M/MANIFEST.json: run merge_dataset.py first (see header)" >&2; exit 1; }

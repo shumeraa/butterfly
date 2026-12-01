@@ -14,9 +14,9 @@ import sys
 
 # Prompt versions: the prompt, its flag vocabulary and its label rules travel together. The
 # default is the frozen v5 in versions/gqa-simple-v5; the top-level files are the newest version
-# (v7). Select with --prompt-version or $PROMPT_VERSION. Must happen before the imports below.
+# (v7.1; v7 is frozen in versions/). Select with --prompt-version or $PROMPT_VERSION. Must happen before the imports below.
 DEFAULT_PROMPT_VERSION = 'gqa-simple-v5'
-LATEST_PROMPT_VERSION = 'gqa-simple-v7'
+LATEST_PROMPT_VERSION = 'gqa-simple-v7.1'
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 

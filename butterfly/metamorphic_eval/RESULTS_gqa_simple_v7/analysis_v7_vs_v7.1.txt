@@ -1,0 +1,138 @@
+
+######## gqa-simple-v7: n=601 mixed=344 allwrong=208 allright=49
+-- Table1 all
+  random         0.342
+  majority vote  0.438
+  ViUniT         0.448
+  metamorphic    0.404
+  oracle         0.654
+  ViUniT>meta    0.460
+  meta>ViUniT    0.459
+  pooled         0.455
+  metamorphic - random: +0.062 [+0.046, +0.079]
+  metamorphic - ViUniT: -0.044 [-0.070, -0.017]
+  majority vote - ViUniT: -0.010 [-0.037, +0.018]
+  ViUniT>meta - ViUniT: +0.012 [+0.002, +0.023]
+  meta>ViUniT - ViUniT: +0.010 [-0.010, +0.032]
+  pooled - ViUniT: +0.006 [-0.011, +0.024]
+-- Table1 mixed
+  random         0.455
+  majority vote  0.624
+  ViUniT         0.640
+  metamorphic    0.564
+  oracle         1.000
+  ViUniT>meta    0.662
+  meta>ViUniT    0.659
+  pooled         0.652
+  metamorphic - random: +0.109 [+0.080, +0.137]
+  metamorphic - ViUniT: -0.076 [-0.122, -0.031]
+  majority vote - ViUniT: -0.017 [-0.065, +0.030]
+  ViUniT>meta - ViUniT: +0.021 [+0.003, +0.040]
+  meta>ViUniT - ViUniT: +0.018 [-0.020, +0.055]
+  pooled - ViUniT: +0.011 [-0.019, +0.041]
+-- program-level (all programs)
+  meta=1: n=1431 correct=0.435; .5<=m<1: n=429 0.438; <.5: n=1145 0.190
+  within-q AUC vu=0.705 meta=0.640 vote=0.726
+  viunit all tied: 100, mixed among them 24: viunit 0.475 meta 0.639
+-- slices (mixed)
+  yes                                n=110 rand=0.47 vu=0.60 meta=0.56
+  no                                 n=129 rand=0.48 vu=0.66 meta=0.61
+  open                               n=105 rand=0.41 vu=0.66 meta=0.51
+  lr                                 n= 41 rand=0.47 vu=0.63 meta=0.65
+  not lr                             n=303 rand=0.45 vu=0.64 meta=0.55
+  hflip kept: lr 0.34  non-lr 0.94  (all q: lr 0.28 non 0.95)
+  crashed wrong programs on mixed: 307/937
+  mixed no-crash n=147 random=0.50 vu=0.65 meta=0.51
+-- by transform (mixed)
+  occlude_bbox  n= 28 rand=0.44 vu=0.55 meta=0.64
+  fill_color    n= 34 rand=0.49 vu=0.63 meta=0.62
+  hflip         n=300 rand=0.46 vu=0.66 meta=0.56
+  vflip         n=276 rand=0.46 vu=0.65 meta=0.57
+  grayscale     n=263 rand=0.47 vu=0.66 meta=0.57
+  ALL q with occlude_bbox: n=39  meta 0.665 vu 0.601
+  ALL q with fill_color: n=63  meta 0.540 vu 0.548
+  tests/question: [(0, 6), (1, 30), (2, 194), (3, 320), (4, 45), (5, 6)] no-test: 6
+  transform counts: Counter({'hflip': 528, 'vflip': 495, 'grayscale': 463, 'fill_color': 63, 'occlude_bbox': 39})
+
+######## gqa-simple-v7.1: n=601 mixed=344 allwrong=208 allright=49
+-- Table1 all
+  random         0.342
+  majority vote  0.438
+  ViUniT         0.448
+  metamorphic    0.403
+  oracle         0.654
+  ViUniT>meta    0.464
+  meta>ViUniT    0.451
+  pooled         0.453
+  metamorphic - random: +0.061 [+0.044, +0.079]
+  metamorphic - ViUniT: -0.045 [-0.071, -0.018]
+  majority vote - ViUniT: -0.010 [-0.037, +0.018]
+  ViUniT>meta - ViUniT: +0.016 [+0.005, +0.027]
+  meta>ViUniT - ViUniT: +0.003 [-0.019, +0.025]
+  pooled - ViUniT: +0.005 [-0.014, +0.023]
+-- Table1 mixed
+  random         0.455
+  majority vote  0.624
+  ViUniT         0.640
+  metamorphic    0.562
+  oracle         1.000
+  ViUniT>meta    0.668
+  meta>ViUniT    0.646
+  pooled         0.649
+  metamorphic - random: +0.107 [+0.077, +0.137]
+  metamorphic - ViUniT: -0.078 [-0.127, -0.031]
+  majority vote - ViUniT: -0.017 [-0.065, +0.030]
+  ViUniT>meta - ViUniT: +0.028 [+0.008, +0.047]
+  meta>ViUniT - ViUniT: +0.006 [-0.034, +0.044]
+  pooled - ViUniT: +0.008 [-0.024, +0.039]
+-- program-level (all programs)
+  meta=1: n=1383 correct=0.437; .5<=m<1: n=480 0.429; <.5: n=1142 0.190
+  within-q AUC vu=0.705 meta=0.642 vote=0.726
+  viunit all tied: 100, mixed among them 24: viunit 0.475 meta 0.647
+-- slices (mixed)
+  yes                                n=110 rand=0.47 vu=0.60 meta=0.58
+  no                                 n=129 rand=0.48 vu=0.66 meta=0.59
+  open                               n=105 rand=0.41 vu=0.66 meta=0.50
+  lr                                 n= 41 rand=0.47 vu=0.63 meta=0.65
+  not lr                             n=303 rand=0.45 vu=0.64 meta=0.55
+  hflip kept: lr 0.34  non-lr 0.95  (all q: lr 0.31 non 0.96)
+  crashed wrong programs on mixed: 307/937
+  mixed no-crash n=147 random=0.50 vu=0.65 meta=0.52
+-- by transform (mixed)
+  occlude_bbox  n= 28 rand=0.44 vu=0.55 meta=0.66
+  fill_color    n=175 rand=0.46 vu=0.63 meta=0.58
+  hflip         n=302 rand=0.46 vu=0.66 meta=0.56
+  vflip         n=279 rand=0.46 vu=0.64 meta=0.57
+  grayscale     n=261 rand=0.47 vu=0.66 meta=0.56
+  ALL q with occlude_bbox: n=39  meta 0.676 vu 0.601
+  ALL q with fill_color: n=306  meta 0.434 vu 0.466
+  tests/question: [(0, 5), (1, 23), (2, 146), (3, 203), (4, 210), (5, 14)] no-test: 5
+  transform counts: Counter({'hflip': 532, 'vflip': 499, 'grayscale': 458, 'fill_color': 306, 'occlude_bbox': 39})
+
+######## v7 vs v5 paired (same questions)
+  all metamorphic: v7-v5 -0.001 [-0.009, +0.007]
+  all meta>ViUniT: v7-v5 -0.007 [-0.019, +0.004]
+  all ViUniT>meta: v7-v5 +0.004 [-0.003, +0.010]
+  all pooled: v7-v5 -0.002 [-0.012, +0.008]
+  mixed metamorphic: v7-v5 -0.002 [-0.016, +0.012]
+  mixed meta>ViUniT: v7-v5 -0.012 [-0.033, +0.007]
+  mixed ViUniT>meta: v7-v5 +0.006 [-0.005, +0.017]
+  mixed pooled: v7-v5 -0.003 [-0.021, +0.014]
+  same mixed set: True
+  questions with identical transform set: 339
+   mixed identical: n=195 meta v5 0.556 v7 0.542
+   mixed changed: n=149 meta v5 0.574 v7 0.588
+  fill_color: v5 63 v7 306 both 58 only5 5 only7 248
+    both & mixed n=32 meta v5 0.595 v7 0.576
+    only5 mixed n=2 meta v5 1.000 v7 1.000 vu 1.000
+    only7 mixed n=143 meta v5 0.563 v7 0.576 vu 0.636
+  occlude_bbox: v5 39 v7 39 both 39 only5 0 only7 0
+    both & mixed n=28 meta v5 0.640 v7 0.655
+
+######## extra paired CIs (v7-v5 metamorphic)
+  mixed, identical transform set: n=195 -0.014 [-0.028, -0.000]
+  mixed, transform set changed: n=149 +0.013 [-0.013, +0.040]
+  mixed, fill in both: n=32 -0.019 [-0.056, +0.010]
+  mixed, fill dropped in v7: n=2 +0.000 [+0.000, +0.000]
+  mixed, left/right q: n=41 -0.002 [-0.033, +0.022]
+  mixed, open-ended: n=105 -0.007 [-0.030, +0.016]
