@@ -26,7 +26,7 @@ Butterfly extends ViUniT (the framework this repository is built on) with **meta
 
 When ViUniT scores all five candidates equally (24 questions), metamorphic tie-breaking raises expected accuracy from 48% to 70%. Metamorphic tests alone trail ViUniT, because a program can be consistent and still wrong.
 
-**Writeup:** LaTeX source is in [`docs/writeup/`](docs/writeup/) (build `main.tex` with `pdflatex` and `bibtex`). Pipeline and prompt-version results are in `butterfly/metamorphic_eval/`.
+**Writeup:** [PDF](docs/writeup/butterfly.pdf). LaTeX source is in [`docs/writeup/`](docs/writeup/) (build `main.tex` with `pdflatex` and `bibtex`). Pipeline and prompt-version results are in `butterfly/metamorphic_eval/`.
 
 The sections below document the ViUniT base and the Butterfly tooling.
 
