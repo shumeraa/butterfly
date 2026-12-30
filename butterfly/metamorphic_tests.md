@@ -70,7 +70,7 @@ The example pipeline configs already point to these downloaded originals.
 
 ## 3. Configure the production environment
 
-Follow the project's [installation instructions](../README.md#installation) for
+Follow the project's [installation instructions](../docs/viunit.md#installation) for
 the visual-program generator and ViperGPT execution models. Adjust the model
 names/paths inherited from `viunit_configs/base.yaml` for your environment.
 The existing production setup targets Linux/CUDA; installing the CPU test
