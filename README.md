@@ -61,7 +61,7 @@ We picked this example because it shows the failure clearly. The [results](#resu
 
 We tested on 601 GQA questions with five candidate programs each. In 208 of them every program is wrong and in 49 every program is right, so the choice only matters for the other 344, which we call **mixed** questions.
 
-Each number is how often the selected program is correct. When programs tie, we use the fraction of the tied programs that are correct. Intervals are 95% paired bootstrap intervals over questions.
+Each number is how often the selected program is correct. When programs tie, we use the fraction of the tied programs that are correct. Intervals are 95% paired bootstrap intervals over questions. The best result in each column is in bold, leaving out the oracle, which is only an upper limit.
 
 ### On their own
 
@@ -69,7 +69,7 @@ Each number is how often the selected program is correct. When programs tie, we 
 |---|---|---|
 | Random | 34.2% | 45.5% |
 | Majority vote | 43.8% | 62.4% |
-| ViUniT | 44.8% | 64.0% |
+| ViUniT | **44.8%** | **64.0%** |
 | Metamorphic | 42.1% | 59.3% |
 | Oracle | 65.4% | 100.0% |
 
@@ -88,9 +88,9 @@ Occlusion looks like the most useful edit. On the 12 mixed questions that had it
 
 | Selector | Accuracy on mixed ↑ | Gain over ViUniT, in points |
 |---|---|---|
-| **ViUniT alone** | **64.0%** | |
+| ViUniT alone | 64.0% | |
 | ViUniT, then metamorphic | 67.7% | +3.7 [1.7, 5.6] |
-| Metamorphic, then ViUniT | 68.6% | +4.6 [0.6, 8.2] |
+| Metamorphic, then ViUniT | **68.6%** | **+4.6** [0.6, 8.2] |
 | Pooled | 68.4% | +4.4 [1.1, 7.4] |
 
 - **X, then Y**: X scores the programs, and Y breaks ties for first place.
