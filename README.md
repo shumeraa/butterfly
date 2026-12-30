@@ -42,16 +42,9 @@ This is a real case from our experiments. ViUniT writes image captions with expe
 
 ![ViUniT's five generated tests, one with a wrong image and one with a wrong expected answer. Program 2 and Program 5 both score 3 out of 5](docs/figures/viunit_failure.jpg)
 
-Two of the five tests, outlined in red, are wrong for different reasons:
+Program 2 is wrong. It looks for anything silver, never checks for a camera, and says "yes" every time. Program 5 is correct, but the two bad tests outlined in red reward Program 2 and penalize Program 5. **Both end up with 3/5, so ViUniT is left guessing between a wrong program and a correct one.**
 
-- **Wrong image** (second test): the caption asks for a silver camera and "yes" is the right answer to it, but the image generator left the camera out.
-- **Wrong expected answer** (third test): the image matches its caption, but the caption only describes jewelry. The LLM that wrote the test should have paired it with "no".
-
-Program 5 correctly says "no" on both and loses points for it. The last test is also debatable, since most of the cameras it shows look black.
-
-Program 2 looks for anything silver and never checks for a camera. It says "yes" every time, and the two bad tests reward it. If they had expected "no", Program 5 would have won 5 to 1.
-
-Butterfly breaks the tie:
+**Butterfly breaks that tie.** It runs the same two programs on edits of the original photo. When the camera is covered, the answer should be "no", but Program 2 still says "yes". That one failure is enough to pick Program 5:
 
 ![The original photo and three edits. Program 2 still says "yes" after the camera is occluded and scores 2 out of 3. Program 5 scores 3 out of 3](docs/figures/butterfly_fix.jpg)
 
