@@ -48,11 +48,6 @@ Program 2 is wrong. It looks for anything silver, never checks for a camera, and
 
 ![The original photo and three edits. Program 2 still says "yes" after the camera is occluded and scores 2 out of 3. Program 5 scores 3 out of 3](docs/figures/butterfly_fix.jpg)
 
-Butterfly has flaws here too:
-
-- **The occlusion is sloppy.** The rule is right: with every camera covered, the answer should be "no". But Grounding DINO marked far more than the camera, so the boxes hide much of the photo. The test still works here because no camera is left to find, but on another question boxes this big could hide something that matters.
-- **Passing doesn't prove much.** Program 3 says "no" to all eight tests and also scores 3/3 here. It loses only because ViUniT gave it 2/5, which is why we combine the two.
-
 We picked this example because it shows the failure clearly. The [results](#results) cover all 601 questions.
 
 ## How it works
@@ -99,7 +94,7 @@ Metamorphic tests alone beat random selection but trail ViUniT, because a progra
 
 Some of that comes from catching crashes. On the 147 mixed questions where no program crashed, metamorphic tests score 52%, close to random at 50%, while ViUniT scores 65%.
 
-Occlusion looks like the most useful edit. On the 12 mixed questions that had it, metamorphic selection scores 82% and ViUniT 44%, but 12 questions is too few to be sure.
+Occlusion looks like the most useful edit. On the 12 mixed questions that had it, metamorphic selection scores 82% and ViUniT 44%, but 12 questions is too few to be sure. It can also be sloppy: in the [camera example](#where-viunit-goes-wrong), Grounding DINO marked far more than the camera, so the boxes hide much of the photo.
 
 ### Are the labels right?
 
