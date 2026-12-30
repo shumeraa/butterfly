@@ -22,7 +22,7 @@ DATA = Path('/work/11808/shumera/ls6/butterfly_shared_resources/datasets')
 RUN = DATA / 'viz_program_eval_600/gqa-simple-v5'
 QID, A, B = '01938746', 1, 4      # the two programs ViUniT ties: indices into the five candidates
 INK, MUTED, LINE = '#1f1f1e', '#5f5e5a', '#d9d8d3'
-GOOD, BAD, ACCENT = '#0b7a0b', '#c62f2f', '#2a78d6'
+GOOD, BAD, ACCENT, WARN = '#0b7a0b', '#c62f2f', '#2a78d6', '#8a5200'
 
 plt.rcParams['text.color'] = INK
 
@@ -113,19 +113,20 @@ def rows(ax, ys, truth):
 
 
 def viunit_figure(row, rec):
-    # Tests that expect "yes" although the image shows no camera (checked by eye).
-    no_camera = {1, 2}
+    # What is wrong with each bad test (checked by eye).
+    faults = {1: ('Image is wrong:', 'camera is missing'), 2: ('Answer is wrong:', 'should be “no”')}
     fig, ax = canvas(10, 6.15)
     heading(ax, 'ViUniT: test on generated images', row)
     w, x0, step = 1.42, 1.5, 1.5
     for i, ((caption, want), img) in enumerate(zip(rec['selected_unit_tests'], rec['unit_test_images'])):
-        x, bad = x0 + i * step, i in no_camera
+        x, bad = x0 + i * step, i in faults
         text = caption.strip('" ')
         ax.text(x, 2.02, '\n'.join(textwrap.wrap(text, 19)), size=9, va='bottom', color=MUTED, linespacing=1.15)
         picture(ax, Image.open(img[0]).convert('RGB').crop((0, 0, 358, 322)), x, 2.1, w, w * 322 / 358, edge=BAD if bad else LINE, lw=3 if bad else 1)
         ax.text(x + w / 2, 3.58, f'Expects “{want}”', size=12, weight='bold', ha='center', va='center', color=BAD if bad else INK)
         if bad:
-            ax.text(x + w / 2, 3.81, 'but no camera', size=12, weight='bold', ha='center', va='center', color=BAD)
+            for yy, line in zip((3.8, 3.98), faults[i]):
+                ax.text(x + w / 2, yy, line, size=10.5, ha='center', va='center', color=BAD)
         for y, p in ((4.48, A), (5.20, B)):
             verdict(ax, x + w / 2 + .12, y, *outcomes(rec, p)[i])
     ax.text(.2, 2.02, 'Caption', size=11, va='bottom', color=MUTED)
@@ -141,7 +142,7 @@ def viunit_figure(row, rec):
 
 def butterfly_figure(row, rec):
     names = {'occlude_bbox': 'Occlude camera', 'hflip': 'Horizontal flip', 'vflip': 'Vertical flip'}
-    rules = {'occlude_bbox': 'Should become “no”', 'hflip': 'Should stay the same', 'vflip': 'Should stay the same'}
+    rules = {'occlude_bbox': 'Should be “no”', 'hflip': 'Should stay the same', 'vflip': 'Should stay the same'}
     kinds = [m['transformation'] for m in rec['unit_test_metadata']]
     original = Image.open(DATA / 'gqa/images' / row['image_path']).convert('RGB')
     imgs = [original] + [Image.open(i[0]).convert('RGB') for i in rec['unit_test_images']]
@@ -153,6 +154,8 @@ def butterfly_figure(row, rec):
         picture(ax, img, x, 1.37, w, w * 333 / 500)
         ax.text(x, 1.22, names[k] if k else 'Original', size=12.5, weight='bold', va='center')
         ax.text(x + w / 2, 2.77, rules[k] if k else 'First answer', size=11.5, ha='center', va='center')
+        if k == 'occlude_bbox':     # checked by eye
+            ax.text(x + w / 2, 2.97, 'Right rule, boxes too big', size=10.5, ha='center', va='center', color=WARN)
         for y, p in ((3.43, A), (4.15, B)):
             if k:
                 verdict(ax, x + w / 2 + .12, y, *outcomes(rec, p)[i - 1])

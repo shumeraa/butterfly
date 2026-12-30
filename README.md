@@ -5,15 +5,14 @@ Butterfly helps pick the right program when an LLM writes several to answer the 
 We built it on [ViUniT](https://github.com/SalesforceAIResearch/visual-unit-testing), which tests programs on synthetic images instead. ViUniT's authors report that about a quarter of those tests are wrong, often because the generated image is missing an object. Butterfly edits the original image, so it doesn't have that problem. The two work best together.
 
 ```mermaid
-flowchart TD
-    Q[Image and question] --> P[CodeLlama writes 5 candidate programs]
-    Q --> J[Qwen flags what the question depends on]
-    J --> T[Decision table picks safe edits and answer rules]
-    T --> E[Edit the original image]
-    P --> M[Metamorphic tests: does each program's answer follow the rule?]
+flowchart LR
+    Q["Image and<br/>question"] --> P["CodeLlama writes<br/>5 programs"]
+    Q --> J["Qwen and a decision table<br/>pick safe edits"]
+    J --> E["Edit the<br/>original image"]
+    P --> M["Metamorphic<br/>tests"]
     E --> M
-    P --> V[ViUniT tests: does each program get synthetic images right?]
-    M --> S[Combine the scores and pick a program]
+    P --> V["ViUniT<br/>tests"]
+    M --> S["Combine scores,<br/>pick a program"]
     V --> S
 ```
 
@@ -41,9 +40,14 @@ The right answer to an edit depends on the question:
 
 This is a real case from our experiments. ViUniT writes image captions with expected answers, generates an image for each caption, and runs the programs on them. The question was "Are there any silver cameras?", and the correct answer for the original photo is "no".
 
-![ViUniT's five generated tests, two of which expect "yes" although the image has no camera. Program 2 and Program 5 both score 3 out of 5](docs/figures/viunit_failure.jpg)
+![ViUniT's five generated tests, one with a wrong image and one with a wrong expected answer. Program 2 and Program 5 both score 3 out of 5](docs/figures/viunit_failure.jpg)
 
-Two of the five tests, outlined in red, are wrong. One image was supposed to have a silver camera but doesn't, and the other caption only mentions silver jewelry. Program 5 gives the right answer on both and loses points for it.
+Two of the five tests, outlined in red, are wrong for different reasons:
+
+- **Wrong image** (second test): the caption asks for a silver camera and "yes" is the right answer to it, but the image generator left the camera out.
+- **Wrong expected answer** (third test): the image matches its caption, but the caption only describes jewelry. The LLM that wrote the test should have paired it with "no".
+
+Program 5 correctly says "no" on both and loses points for it. The last test is also debatable, since most of the cameras it shows look black.
 
 Program 2 looks for anything silver and never checks for a camera. It says "yes" every time, and the two bad tests reward it. If they had expected "no", Program 5 would have won 5 to 1.
 
@@ -51,7 +55,10 @@ Butterfly breaks the tie:
 
 ![The original photo and three edits. Program 2 still says "yes" after the camera is occluded and scores 2 out of 3. Program 5 scores 3 out of 3](docs/figures/butterfly_fix.jpg)
 
-The edits aren't perfect either. Grounding DINO marked far more than the camera here, so the white boxes cover much of the photo. The test still works, because there is no silver camera left to find.
+Butterfly has flaws here too:
+
+- **The occlusion is sloppy.** The rule is right: with every camera covered, the answer should be "no". But Grounding DINO marked far more than the camera, so the boxes hide much of the photo. The test still works here because no camera is left to find, but on another question boxes this big could hide something that matters.
+- **Passing doesn't prove much.** Program 3 says "no" to all eight tests and also scores 3/3 here. It loses only because ViUniT gave it 2/5, which is why we combine the two.
 
 We picked this example because it shows the failure clearly. The [results](#results) cover all 601 questions.
 
