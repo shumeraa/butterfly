@@ -63,20 +63,6 @@ We tested on 601 GQA questions with five candidate programs each. In 208 of them
 
 Each number is how often the selected program is correct. When programs tie, we use the fraction of the tied programs that are correct. Intervals are 95% paired bootstrap intervals over questions.
 
-### Combined with ViUniT
-
-| Selector | Accuracy on mixed ↑ | Gain over ViUniT, in points |
-|---|---|---|
-| **ViUniT alone** | **64.0%** | |
-| ViUniT, then metamorphic | 67.7% | +3.7 [1.7, 5.6] |
-| Metamorphic, then ViUniT | 68.6% | +4.6 [0.6, 8.2] |
-| Pooled | 68.4% | +4.4 [1.1, 7.4] |
-
-- **X, then Y**: X scores the programs, and Y breaks ties for first place.
-- **Pooled**: one score over all the ViUniT and metamorphic tests.
-
-All three combinations beat ViUniT, but they are too close to each other to name a winner. Tie-breaking is where the metamorphic tests help most clearly. On the 24 mixed questions where ViUniT scores all five programs the same, they raise accuracy from 48% to 70%.
-
 ### On their own
 
 | Selector | All questions ↑ | Mixed ↑ |
@@ -95,6 +81,22 @@ Metamorphic tests alone beat random selection but trail ViUniT, because a progra
 Some of that comes from catching crashes. On the 147 mixed questions where no program crashed, metamorphic tests score 52%, close to random at 50%, while ViUniT scores 65%.
 
 Occlusion looks like the most useful edit. On the 12 mixed questions that had it, metamorphic selection scores 82% and ViUniT 44%, but 12 questions is too few to be sure. It can also be sloppy: in the [camera example](#where-viunit-goes-wrong), Grounding DINO marked far more than the camera, so the boxes hide much of the photo.
+
+### Combined with ViUniT
+
+**Butterfly works best in combination with ViUniT.** The two make different mistakes: ViUniT can have wrong tests, while metamorphic tests can pass a program that is consistently wrong. Using both gives better results than either one alone.
+
+| Selector | Accuracy on mixed ↑ | Gain over ViUniT, in points |
+|---|---|---|
+| **ViUniT alone** | **64.0%** | |
+| ViUniT, then metamorphic | 67.7% | +3.7 [1.7, 5.6] |
+| Metamorphic, then ViUniT | 68.6% | +4.6 [0.6, 8.2] |
+| Pooled | 68.4% | +4.4 [1.1, 7.4] |
+
+- **X, then Y**: X scores the programs, and Y breaks ties for first place.
+- **Pooled**: one score over all the ViUniT and metamorphic tests.
+
+All three combinations beat ViUniT alone (64.0%) and metamorphic tests alone (59.3%), but they are too close to each other to name a winner. Tie-breaking is where the metamorphic tests help most clearly. On the 24 mixed questions where ViUniT scores all five programs the same, they raise accuracy from 48% to 70%.
 
 ### Are the labels right?
 
