@@ -80,8 +80,6 @@ Metamorphic tests alone beat random selection but trail ViUniT, because a progra
 
 Some of that comes from catching crashes. On the 147 mixed questions where no program crashed, metamorphic tests score 52%, close to random at 50%, while ViUniT scores 65%.
 
-Occlusion looks like the most useful edit. On the 12 mixed questions that had it, metamorphic selection scores 82% and ViUniT 44%, but 12 questions is too few to be sure. It can also be sloppy: in the [camera example](#where-viunit-goes-wrong), Grounding DINO marked far more than the camera, so the boxes hide much of the photo.
-
 ### Combined with ViUniT
 
 **Butterfly works best in combination with ViUniT.** The two make different mistakes: ViUniT can have wrong tests, while metamorphic tests can pass a program that is consistently wrong. Using both gives better results than either one alone.
