@@ -23,11 +23,9 @@ By Arvind Srinivasan, Aaron Shumer, Nandita Jayanthi and Jason Chen at The Unive
 
 Take the question "Is there a truck in the photograph?"
 
-![The original street photo and five edited versions of it](docs/writeup/fig1_transformations.png)
+![A street photo with a truck and five edits of it, each labelled with the answer a program should give](docs/figures/edits.jpg)
 
-*Top row: original, grayscale, vertical flip. Bottom row: horizontal flip, truck filled with red, truck occluded.*
-
-Suppose a program answers "yes" on the original. The truck is still there after the flips, the grayscale and the red fill, so the program should keep saying "yes". Once the truck is covered, it should say "no". A program that says "yes" to everything fails that last test.
+A program that says "yes" to everything passes the first four edits but fails the last one, outlined in blue.
 
 The right answer to an edit depends on the question:
 
@@ -38,6 +36,24 @@ The right answer to an edit depends on the question:
 | Is the truck to the right of the woman? | Horizontal flip | "Yes" becomes "no" |
 | What color is the truck? | Fill with red | Answer becomes "red" |
 | Is the red truck to the right of the woman? | Grayscale | Unsafe, so we skip it |
+
+## Where ViUniT goes wrong
+
+This is a real case from our experiments. ViUniT writes image captions with expected answers, generates an image for each caption, and runs the programs on them. The question was "Are there any silver cameras?", and the correct answer for the original photo is "no".
+
+![ViUniT's five generated tests, two of which expect "yes" although the image has no camera. Program 2 and Program 5 both score 3 out of 5](docs/figures/viunit_failure.jpg)
+
+Two of the five tests, outlined in red, are wrong. One image was supposed to have a silver camera but doesn't, and the other caption only mentions silver jewelry. Program 5 gives the right answer on both and loses points for it.
+
+Program 2 looks for anything silver and never checks for a camera. It says "yes" every time, and the two bad tests reward it. If they had expected "no", Program 5 would have won 5 to 1.
+
+Butterfly breaks the tie:
+
+![The original photo and three edits. Program 2 still says "yes" after the camera is occluded and scores 2 out of 3. Program 5 scores 3 out of 3](docs/figures/butterfly_fix.jpg)
+
+The edits aren't perfect either. Grounding DINO marked far more than the camera here, so the white boxes cover much of the photo. The test still works, because there is no silver camera left to find.
+
+We picked this example because it shows the failure clearly. The [results](#results) cover all 601 questions.
 
 ## How it works
 
